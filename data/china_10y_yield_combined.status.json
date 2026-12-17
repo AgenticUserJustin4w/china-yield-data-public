@@ -1,0 +1,43 @@
+{
+  "ready": true,
+  "as_of_utc": "2026-12-17T14:27:59Z",
+  "as_of_et": "2026-12-17T09:27:59-05:00",
+  "sources": {
+    "historical_git": "/workspace/quantwiter/raw-china/data/china_10y_yield.csv",
+    "china_snapshot": "/workspace/quantwiter/work/data/china_10y_yield_snapshot.csv"
+  },
+  "row_count": 9604,
+  "historical_rows": 9117,
+  "api_rows": 487,
+  "min_date": "2000-01-01",
+  "max_date": "2026-12-17",
+  "latest_value": 1.4908,
+  "seam_check": {
+    "historical_last_date": "2024-12-16",
+    "historical_last_value": 1.723,
+    "api_first_date": "2024-12-17",
+    "api_first_value": 1.7237,
+    "calendar_gap_days": 1,
+    "value_change": 0.0007,
+    "git_value_on_api_first_date": 1.733,
+    "git_minus_api_on_api_first_date": 0.0093
+  },
+  "historical_flat_prefix": {
+    "value": 2.414,
+    "rows": 888,
+    "from": "2000-01-01",
+    "to": "2002-06-06",
+    "weekend_rows": 254
+  },
+  "overlap_api_vs_git": {
+    "api_dates_also_in_git": 487,
+    "exact_matches": 0,
+    "max_abs_diff": 0.2622
+  },
+  "git_rows_on_or_after_api_first_dropped": 5859,
+  "git_rows_dropped_after_end_date": 5128,
+  "historical_weekend_rows_kept": 2606,
+  "api_weekend_rows": 2,
+  "credits_remaining": 1995,
+  "fill_policy": "historical_git rows kept as stored in the git CSV (includes its calendar-day fill); china_snapshot rows are real observation dates only"
+}
