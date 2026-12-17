@@ -1,0 +1,60 @@
+name: Daily China 10Y Yield Update (combined file, china-snapshot.com)
+
+# Draft only: not committed anywhere. Intended to run in the repo that hosts
+# data/china_10y_yield_combined.csv at the public raw URL used by ChinaYieldData.py
+# (AgenticUserJustin4w/china-yield-data-public, branch main).
+#
+# Cost: at most 1 china-snapshot credit per run (--incremental --max-live-pages 1).
+# 0 credits when the combined CSV already has a row for today (UTC).
+
+on:
+  schedule:
+    # 12:00 UTC = 07:00 EST / 08:00 EDT, after ChinaBond/CCDC's ~17:30 CST (09:30 UTC) publish.
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-china-10y-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check CHINA_SNAPSHOT_API_KEY secret is present
+        env:
+          CHINA_SNAPSHOT_API_KEY: ${{ secrets.CHINA_SNAPSHOT_API_KEY }}
+        run: |
+          if [ -z "${CHINA_SNAPSHOT_API_KEY}" ]; then
+            echo "::error::CHINA_SNAPSHOT_API_KEY secret is missing or empty"
+            exit 1
+          fi
+          echo "CHINA_SNAPSHOT_API_KEY secret is present (value not shown)"
+
+      - name: Incremental update (max 1 credit)
+        env:
+          CHINA_SNAPSHOT_API_KEY: ${{ secrets.CHINA_SNAPSHOT_API_KEY }}
+        run: python3 scripts/fetch_china_10y_snapshot.py --incremental --max-live-pages 1 --combined-output data/china_10y_yield_combined.csv
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/china_10y_yield_combined.csv data/china_10y_yield_combined.status.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update China 10Y combined CSV from china-snapshot.com [$(date -u +%Y-%m-%d)]"
+            git push
+          fi
